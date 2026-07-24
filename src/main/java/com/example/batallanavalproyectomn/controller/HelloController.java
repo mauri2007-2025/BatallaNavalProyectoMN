@@ -798,11 +798,62 @@ public class HelloController implements Initializable {
         btnIniciar.setDisable(true);
 
     }
+
     @FXML
     private void reiniciarJuego() {
 
-    }
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
 
+        alert.setTitle("Reiniciar juego");
+        alert.setHeaderText(null);
+        alert.setContentText("¿Está seguro de reiniciar la partida?");
+
+        Optional<ButtonType> respuesta = alert.showAndWait();
+
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+
+            // Borra los archivos guardados
+            fileManager.borrarPartida();
+
+            // Crea un juego nuevo
+            juego = new Juego("Jugador");
+
+            // Reinicia variables
+            partidaIniciada = false;
+            partidaCargada = false;
+            barcosColocados = 0;
+            mostrarCPU = false;
+
+            barcoSeleccionado = null;
+            botonSeleccionado = null;
+
+            orientacionActual = Orientacion.HORIZONTAL;
+
+            // Reinicia la IA
+            objetivos.clear();
+
+            // Limpia la interfaz
+            panelFlota.getChildren().clear();
+
+            txtEventos.clear();
+            txtEventos.appendText("Nueva partida iniciada.\n");
+
+            lblEstado.setText("Coloque sus barcos.");
+
+            // Habilita nuevamente los botones
+            btnIniciar.setDisable(false);
+            btnMostrarCPU.setDisable(false);
+
+            // Vuelve a crear la flota
+            crearFlota();
+
+            // Redibuja ambos tableros
+            actualizarTableroJugador();
+            actualizarTableroMaquina();
+
+        }
+
+    }
     @FXML
     private void mostrarTableroCPU() {
 
