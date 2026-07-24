@@ -34,38 +34,8 @@ public class Barco implements Serializable {
 
     }
 
-    public ArrayList<Casilla> getCasillas(){
-
-        return casillas;
-
-    }
-
     public TipoBarco getTipo() {
         return tipo;
-    }
-
-    public Orientacion getOrientacion() {
-        return orientacion;
-    }
-
-    public void setOrientacion(Orientacion orientacion) {
-        this.orientacion = orientacion;
-    }
-
-    public int getFila() {
-        return fila;
-    }
-
-    public void setFila(int fila) {
-        this.fila = fila;
-    }
-
-    public int getColumna() {
-        return columna;
-    }
-
-    public void setColumna(int columna) {
-        this.columna = columna;
     }
 
     public int getTamanio() {
@@ -78,10 +48,6 @@ public class Barco implements Serializable {
 
     public boolean estaHundido() {
         return impactos == getTamanio();
-    }
-
-    public int getImpactos() {
-        return impactos;
     }
 
 }

@@ -10,33 +10,34 @@ public class FileManager implements Persistencia {
     private static final String ARCHIVO_JUEGO = "partida.dat";
     private static final String ARCHIVO_JUGADOR = "jugador.txt";
 
+    @Override
     public void guardarJuego(Juego juego) throws IOException {
 
-        ObjectOutputStream salida =
-                new ObjectOutputStream(
-                        new FileOutputStream(ARCHIVO_JUEGO));
+        try (ObjectOutputStream salida =
+                     new ObjectOutputStream(
+                             new FileOutputStream(ARCHIVO_JUEGO))) {
 
-        salida.writeObject(juego);
+            salida.writeObject(juego);
 
-        salida.close();
+        }
 
     }
 
+    @Override
     public Juego cargarJuego()
             throws IOException, ClassNotFoundException {
 
-        ObjectInputStream entrada =
-                new ObjectInputStream(
-                        new FileInputStream(ARCHIVO_JUEGO));
+        try (ObjectInputStream entrada =
+                     new ObjectInputStream(
+                             new FileInputStream(ARCHIVO_JUEGO))) {
 
-        Juego juego = (Juego) entrada.readObject();
+            return (Juego) entrada.readObject();
 
-        entrada.close();
-
-        return juego;
+        }
 
     }
 
+    @Override
     public void guardarJugador(Jugador jugador)
             throws IOException {
 
@@ -55,18 +56,21 @@ public class FileManager implements Persistencia {
 
     }
 
+    @Override
     public boolean existePartida() {
 
         return new File(ARCHIVO_JUEGO).exists();
 
     }
 
+    @Override
     public boolean existeJugador() {
 
         return new File(ARCHIVO_JUGADOR).exists();
 
     }
 
+    @Override
     public void borrarPartida() {
 
         File archivoJuego = new File(ARCHIVO_JUEGO);

@@ -1,6 +1,5 @@
 package com.example.batallanavalproyectomn.model;
 
-import com.example.batallanavalproyectomn.controller.HelloController;
 import com.example.batallanavalproyectomn.exception.BarcoInvalidoException;
 
 import java.util.ArrayList;
@@ -97,10 +96,6 @@ public class Tablero implements Serializable {
             return false;
         }
 
-        barco.setFila(fila);
-        barco.setColumna(columna);
-        barco.setOrientacion(orientacion);
-
         if (orientacion == Orientacion.HORIZONTAL) {
 
             for (int i = 0; i < barco.getTamanio(); i++) {
@@ -172,21 +167,4 @@ public class Tablero implements Serializable {
     /**
      * Elimina todos los barcos del tablero.
      */
-    public void limpiarTablero() {
-
-        barcos.clear();
-
-        for (int fila = 0; fila < TAMANIO; fila++) {
-
-            for (int columna = 0; columna < TAMANIO; columna++) {
-
-                casillas[fila][columna].setBarco(null);
-                casillas[fila][columna].setDisparada(false);
-
-            }
-
-        }
-
-    }
-
 }

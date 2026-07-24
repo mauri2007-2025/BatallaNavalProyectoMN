@@ -7,14 +7,10 @@ public class Juego implements Serializable {
     private JugadorHumano jugador;
     private Maquina maquina;
 
-    private boolean turnoJugador;
-
     public Juego(String nombreJugador) {
 
         jugador = new JugadorHumano(nombreJugador);
         maquina = new Maquina();
-
-        turnoJugador = true;
 
     }
 
@@ -24,14 +20,6 @@ public class Juego implements Serializable {
 
     public Maquina getMaquina() {
         return maquina;
-    }
-
-    public boolean isTurnoJugador() {
-        return turnoJugador;
-    }
-
-    public void cambiarTurno() {
-        turnoJugador = !turnoJugador;
     }
 
     public void colocarBarcosMaquina() {
