@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.batallanavalproyectomn.controller.HelloController">
+
+    <top>
+
+        <VBox alignment="CENTER" spacing="8">
+
+            <padding>
+                <Insets top="15" bottom="15"/>
+            </padding>
+
+            <Label text="BATALLA NAVAL"
+                   style="-fx-font-size:30px;
+                          -fx-font-weight:bold;"/>
+
+            <Label fx:id="lblEstado"
+                   text="Coloque todos sus barcos para comenzar"/>
+
+        </VBox>
+
+    </top>
+
+    <center>
+
+        <HBox spacing="25" alignment="CENTER">
+
+            <padding>
+                <Insets left="20" right="20" top="10" bottom="10"/>
+            </padding>
+
+            <!-- FLOTA -->
+
+            <VBox fx:id="panelFlota"
+                  spacing="12"
+                  alignment="TOP_CENTER"
+                  prefWidth="180">
+
+                <Label text="FLOTA"/>
+
+            </VBox>
+
+            <!-- TABLERO DEL JUGADOR -->
+
+            <VBox spacing="10"
+                  alignment="CENTER">
+
+                <Label text="TABLERO DE POSICIÓN"/>
+
+                <GridPane fx:id="gridJugador"
+                          prefWidth="500"
+                          prefHeight="500"
+                          gridLinesVisible="true"/>
+
+            </VBox>
+
+            <!-- TABLERO MAQUINA -->
+
+            <VBox spacing="10"
+                  alignment="CENTER">
+
+                <Label text="TABLERO PRINCIPAL"/>
+
+                <GridPane fx:id="gridMaquina"
+                          prefWidth="500"
+                          prefHeight="500"
+                          gridLinesVisible="true"/>
+
+            </VBox>
+
+        </HBox>
+
+    </center>
+
+    <bottom>
+
+        <VBox spacing="12">
+
+            <padding>
+                <Insets left="20" right="20" top="10" bottom="20"/>
+            </padding>
+
+            <Label text="EVENTOS"/>
+
+            <TextArea fx:id="txtEventos"
+                      editable="false"
+                      wrapText="true"
+                      prefRowCount="5"/>
+
+            <HBox spacing="15"
+                  alignment="CENTER">
+
+                <Button fx:id="btnIniciar"
+                        text="Iniciar Juego"
+                        onAction="#iniciarJuego"/>
+
+                <Button fx:id="btnReiniciar"
+                        text="Reiniciar"
+                        onAction="#reiniciarJuego"/>
+
+                <Button fx:id="btnMostrarCPU"
+                        text="Mostrar CPU"
+                        onAction="#mostrarTableroCPU"/>
+
+                <Button fx:id="btnRotar"
+                        text="Rotar Barco"
+                        onAction="#rotarBarco"/>
+
+            </HBox>
+
+        </VBox>
+
+    </bottom>
+
+</BorderPane>
