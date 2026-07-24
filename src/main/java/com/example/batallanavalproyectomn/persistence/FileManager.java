@@ -5,7 +5,7 @@ import com.example.batallanavalproyectomn.model.Jugador;
 
 import java.io.*;
 
-public class FileManager {
+public class FileManager implements Persistencia {
 
     private static final String ARCHIVO_JUEGO = "partida.dat";
     private static final String ARCHIVO_JUGADOR = "jugador.txt";

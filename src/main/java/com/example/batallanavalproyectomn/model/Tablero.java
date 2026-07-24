@@ -1,5 +1,8 @@
 package com.example.batallanavalproyectomn.model;
 
+import com.example.batallanavalproyectomn.controller.HelloController;
+import com.example.batallanavalproyectomn.exception.BarcoInvalidoException;
+
 import java.util.ArrayList;
 import java.io.Serializable;
 
@@ -127,6 +130,21 @@ public class Tablero implements Serializable {
         barcos.add(barco);
 
         return true;
+
+    }
+
+    public void colocarBarcoSeguro(Barco barco,
+                                   int fila,
+                                   int columna,
+                                   Orientacion orientacion)
+            throws BarcoInvalidoException {
+
+        if (!colocarBarco(barco, fila, columna, orientacion)) {
+
+            throw new BarcoInvalidoException(
+                    "No es posible colocar el barco en esa posición.");
+
+        }
 
     }
 

@@ -2,7 +2,11 @@ package com.example.batallanavalproyectomn.controller;
 
 import com.example.batallanavalproyectomn.model.*;
 import com.example.batallanavalproyectomn.persistence.FileManager;
-
+import com.example.batallanavalproyectomn.exception.BarcoInvalidoException;
+import com.example.batallanavalproyectomn.exception.JuegoNoIniciadoException;
+import com.example.batallanavalproyectomn.factory.BarcoFactory;
+import com.example.batallanavalproyectomn.strategy.EstrategiaBasica;
+import com.example.batallanavalproyectomn.strategy.EstrategiaDisparo;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -84,6 +88,7 @@ public class HelloController implements Initializable {
     private boolean partidaCargada = false;
     private boolean mostrarCPU = false;
     private int barcosColocados = 0;
+    private EstrategiaDisparo estrategia;
 
     //========================
     // INITIALIZE
@@ -131,12 +136,21 @@ public class HelloController implements Initializable {
         if (!partidaCargada) {
 
             juego = new Juego("Jugador");
+            estrategia = new EstrategiaBasica(
+                    objetivos,
+                    juego.getJugador().getTablero().getCasillas(),
+                    random);
 
             crearFlota();
 
             txtEventos.appendText("Bienvenido a Batalla Naval\n");
 
         }
+
+        estrategia = new EstrategiaBasica(
+                objetivos,
+                juego.getJugador().getTablero().getCasillas(),
+                random);
 
         actualizarTableroJugador();
         actualizarTableroMaquina();
@@ -262,7 +276,7 @@ public class HelloController implements Initializable {
 
         barco.setFocusTraversable(false);
 
-        Barco nuevoBarco = new Barco(tipo);
+        Barco nuevoBarco = BarcoFactory.crearBarco(tipo);
 
         barco.setUserData(nuevoBarco);
 
@@ -305,15 +319,15 @@ public class HelloController implements Initializable {
 
         }
 
-        boolean colocado = juego.getJugador()
-                .getTablero()
-                .colocarBarco(
-                        barcoSeleccionado,
-                        fila,
-                        columna,
-                        orientacionActual);
+        try {
 
-        if (colocado) {
+            juego.getJugador()
+                    .getTablero()
+                    .colocarBarcoSeguro(
+                            barcoSeleccionado,
+                            fila,
+                            columna,
+                            orientacionActual);
 
             actualizarTableroJugador();
 
@@ -333,53 +347,16 @@ public class HelloController implements Initializable {
 
             if (barcosColocados == 10) {
 
-                lblEstado.setText(
-                        "Todos los barcos colocados.");
+                lblEstado.setText("Todos los barcos colocados.");
 
                 txtEventos.appendText(
                         "Ya puedes iniciar la partida.\n");
 
             }
 
-        }
+        } catch (BarcoInvalidoException e) {
 
-        else {
-
-            txtEventos.appendText(
-                    "No puede colocarse ahí.\n");
-
-        }
-
-    }
-
-    private void pintarBarco(Barco barco) {
-
-        int fila = barco.getFila();
-        int columna = barco.getColumna();
-
-        if (barco.getOrientacion() == Orientacion.HORIZONTAL) {
-
-            for (int i = 0; i < barco.getTamanio(); i++) {
-
-                Button boton = botonesJugador[fila][columna + i];
-
-                boton.setGraphic(null);
-                mostrarBarco(boton);
-
-            }
-
-        }
-
-        else {
-
-            for (int i = 0; i < barco.getTamanio(); i++) {
-
-                Button boton = botonesJugador[fila + i][columna];
-
-                boton.setGraphic(null);
-                mostrarBarco(boton);
-
-            }
+            txtEventos.appendText(e.getMessage() + "\n");
 
         }
 
@@ -387,9 +364,16 @@ public class HelloController implements Initializable {
 
     private void disparar(int fila, int columna) {
 
-        if (!partidaIniciada) {
+        try {
 
-            txtEventos.appendText("Primero debe iniciar la partida.\n");
+            if (!partidaIniciada) {
+                throw new JuegoNoIniciadoException(
+                        "Primero debe iniciar la partida.");
+            }
+
+        } catch (JuegoNoIniciadoException e) {
+
+            txtEventos.appendText(e.getMessage() + "\n");
             return;
 
         }
@@ -440,6 +424,8 @@ public class HelloController implements Initializable {
 
                 alert.showAndWait();
 
+                fileManager.borrarPartida();
+
                 partidaIniciada = false;
 
                 break;
@@ -453,106 +439,111 @@ public class HelloController implements Initializable {
         guardarAutomaticamente();
 
         // Si el juego continúa, juega la máquina
-        if (partidaIniciada &&
-                resultado != ResultadoDisparo.VICTORIA) {
+        if(!partidaIniciada){
+            return;
+        }
 
+        if(resultado == ResultadoDisparo.AGUA){
             turnoMaquina();
-
         }
 
     }
 
     private void turnoMaquina() {
 
-        int fila;
-        int columna;
-
-        ResultadoAtaque ataque;
+        boolean repetirTurno;
 
         do {
 
-            if (!objetivos.isEmpty()) {
+            repetirTurno = false;
 
-                Casilla objetivo = objetivos.poll();
+            int fila;
+            int columna;
+
+            ResultadoAtaque ataque;
+
+            do {
+
+                Casilla objetivo = estrategia.obtenerObjetivo();
 
                 fila = objetivo.getFila();
                 columna = objetivo.getColumna();
 
-            } else {
+                ataque = juego.dispararJugador(fila, columna);
 
-                fila = random.nextInt(10);
-                columna = random.nextInt(10);
+            } while (ataque.getResultado() == ResultadoDisparo.REPETIDO);
+
+            switch (ataque.getResultado()) {
+
+                case AGUA:
+
+                    txtEventos.appendText(
+                            "La máquina disparó en (" +
+                                    fila + ", " +
+                                    columna +
+                                    ") y cayó al agua.\n");
+
+                    break;
+
+                case TOCADO:
+
+                    txtEventos.appendText(
+                            "La máquina impactó uno de tus barcos.\n");
+
+                    agregarVecinos(fila, columna);
+
+                    repetirTurno = true;
+
+                    break;
+
+                case HUNDIDO:
+
+                    txtEventos.appendText(
+                            "La máquina hundió un "
+                                    + ataque.getBarco().getTipo()
+                                    + ".\n");
+
+                    objetivos.clear();
+
+                    repetirTurno = true;
+
+                    break;
+
+                case VICTORIA:
+
+                    txtEventos.appendText(
+                            "La máquina hundió tu último barco.\n");
+
+                    objetivos.clear();
+
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+                    alert.setTitle("Derrota");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "La máquina ha ganado la partida.");
+
+                    alert.showAndWait();
+
+                    fileManager.borrarPartida();
+
+                    partidaIniciada = false;
+
+                    repetirTurno = false;
+
+                    break;
+
+                case REPETIDO:
+
+                    break;
 
             }
 
-            ataque = juego.dispararJugador(fila, columna);
+            actualizarTableroJugador();
 
-        } while (ataque.getResultado() == ResultadoDisparo.REPETIDO);
+            guardarAutomaticamente();
 
-        switch (ataque.getResultado()) {
-
-            case AGUA:
-
-                txtEventos.appendText(
-                        "La máquina disparó en (" +
-                                fila + ", " +
-                                columna +
-                                ") y cayó al agua.\n");
-
-                break;
-
-            case TOCADO:
-
-                txtEventos.appendText(
-                        "La máquina impactó uno de tus barcos.\n");
-
-                agregarVecinos(fila, columna);
-
-                break;
-
-            case HUNDIDO:
-
-                txtEventos.appendText(
-                        "La máquina hundió un "
-                                + ataque.getBarco().getTipo()
-                                + ".\n");
-
-                // Ya no quedan objetivos alrededor de ese barco
-                objetivos.clear();
-
-                break;
-
-            case VICTORIA:
-
-                txtEventos.appendText(
-                        "La máquina hundió tu último barco.\n");
-
-                objetivos.clear();
-
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-
-                alert.setTitle("Derrota");
-                alert.setHeaderText(null);
-                alert.setContentText(
-                        "La máquina ha ganado la partida.");
-
-                alert.showAndWait();
-
-                partidaIniciada = false;
-
-                break;
-
-            case REPETIDO:
-
-                break;
-
-        }
-
-        // Redibuja completamente el tablero con las figuras 2D
-        actualizarTableroJugador();
-
-        // Guarda automáticamente
-        guardarAutomaticamente();
+        } while (partidaIniciada && repetirTurno);
 
     }
 
@@ -634,8 +625,53 @@ public class HelloController implements Initializable {
         try {
 
             juego = fileManager.cargarJuego();
+            estrategia = new EstrategiaBasica(
+                    objetivos,
+                    juego.getJugador().getTablero().getCasillas(),
+                    random);
+
+            // Verificar si la partida ya terminó
+            boolean jugadorGano =
+                    juego.getJugador().getBarcosHundidos() ==
+                            juego.getMaquina().getTablero().getBarcos().size();
+
+            boolean maquinaGano =
+                    juego.getMaquina().getBarcosHundidos() ==
+                            juego.getJugador().getTablero().getBarcos().size();
+
+            if (jugadorGano || maquinaGano) {
+
+                fileManager.borrarPartida();
+
+                juego = new Juego("Jugador");
+                estrategia = new EstrategiaBasica(
+                        objetivos,
+                        juego.getJugador().getTablero().getCasillas(),
+                        random);
+
+                partidaCargada = false;
+                partidaIniciada = false;
+
+                barcosColocados = 0;
+
+                panelFlota.getChildren().clear();
+
+                crearFlota();
+
+                lblEstado.setText("La partida anterior había finalizado.");
+
+                txtEventos.appendText(
+                        "Se inició una nueva partida.\n");
+
+                actualizarTableroJugador();
+                actualizarTableroMaquina();
+
+                return;
+
+            }
 
             partidaCargada = true;
+            partidaIniciada = true;
 
             barcosColocados = juego.getJugador()
                     .getTablero()
@@ -644,17 +680,22 @@ public class HelloController implements Initializable {
 
             panelFlota.getChildren().clear();
 
-            partidaIniciada = true;
-
             lblEstado.setText("Partida restaurada.");
 
-            txtEventos.appendText("La partida fue cargada correctamente.\n");
+            txtEventos.appendText(
+                    "La partida fue cargada correctamente.\n");
+
+            actualizarTableroJugador();
+            actualizarTableroMaquina();
 
         }
 
         catch (Exception e) {
 
             e.printStackTrace();
+
+            txtEventos.appendText(
+                    "No fue posible cargar la partida.\n");
 
         }
 
@@ -817,6 +858,10 @@ public class HelloController implements Initializable {
 
             // Crea un juego nuevo
             juego = new Juego("Jugador");
+            estrategia = new EstrategiaBasica(
+                    objetivos,
+                    juego.getJugador().getTablero().getCasillas(),
+                    random);
 
             // Reinicia variables
             partidaIniciada = false;
@@ -954,12 +999,6 @@ public class HelloController implements Initializable {
         Group grupo = new Group(barco, linea1, linea2);
 
         boton.setGraphic(grupo);
-
-    }
-
-    private void limpiarBoton(Button boton){
-
-        boton.setGraphic(null);
 
     }
 

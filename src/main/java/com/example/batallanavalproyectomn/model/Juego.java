@@ -1,5 +1,6 @@
 package com.example.batallanavalproyectomn.model;
 import java.io.Serializable;
+import com.example.batallanavalproyectomn.factory.BarcoFactory;
 
 public class Juego implements Serializable {
 
@@ -69,7 +70,7 @@ public class Juego implements Serializable {
 
             Orientacion orientacion = Util.orientacionAleatoria();
 
-            Barco barco = new Barco(tipo);
+            Barco barco = BarcoFactory.crearBarco(tipo);
 
             colocado = tablero.colocarBarco(
                     barco,
